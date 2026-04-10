@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBD SLOW</title>
+
+<style>
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0e1a14;
+  color: white;
+}
+
+/* NAV */
+header {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+  position: fixed;
+  width: 100%;
+  background: rgba(14,26,20,0.9);
+  z-index: 1000;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+  cursor: pointer;
+}
+
+/* HERO */
+.hero {
+  height: 100vh;
+  background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e') center/cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* BUTTON */
+.btn {
+  margin-top: 20px;
+  padding: 12px 25px;
+  background: #2e5e3e;
+  cursor: pointer;
+}
+
+/* SECTIONS */
+.section {
+  padding: 80px 20px;
+  text-align: center;
+}
+
+/* PRODUCTS */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: #16251c;
+  padding: 15px;
+  border-radius: 10px;
+  position: relative;
+}
+
+.card img {
+  width: 100%;
+}
+
+/* ADD ANIMATION */
+.added {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #2e5e3e;
+  padding: 5px 10px;
+  font-size: 12px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: 0.3s;
+}
+
+.added.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* CART OVERLAY */
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  z-index: 1500;
+}
+
+/* CART */
+#cart {
+  position: fixed;
+  right: -100%;
+  top: 0;
+  width: 300px;
+  height: 100%;
+  background: #111;
+  padding: 20px;
+  transition: 0.4s ease;
+  z-index: 2000;
+}
+
+#cart.open {
+  right: 0;
+}
+
+#overlay.show {
+  display: block;
+}
+
+.close-btn {
+  cursor: pointer;
+  float: right;
+  font-size: 20px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+
+.remove-btn {
+  cursor: pointer;
+  color: red;
+}
+
+.checkout-btn {
+  margin-top: 20px;
+  padding: 12px;
+  width: 100%;
+  background: #2e5e3e;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div><strong>NBD SLOW</strong></div>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="#about">About</a>
+    <a onclick="toggleCart()">Cart 🛒</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>NBD SLOW</h1>
+    <p>No Bad Days — Slow Life</p>
+    <div class="btn" onclick="scrollToShop()">Shop Caps</div>
+  </div>
+</section>
+
+<!-- SHOP -->
+<section class="section" id="shop">
+  <h2>Caps Collection</h2>
+
+  <div class="products">
+
+    <div class="card">
+      <div class="added">Added ✓</div>
+      <img src="https://via.placeholder.com/300">
+      <h3>Classic Green Cap</h3>
+      <p>€25</p>
+      <button onclick="addToCart('Classic Green Cap', this)">Add to Cart</button>
+    </div>
+
+    <div class="card">
+      <div class="added">Added ✓</div>
+      <img src="https://via.placeholder.com/300">
+      <h3>Wave Cap</h3>
+      <p>€25</p>
+      <button onclick="addToCart('Wave Cap', this)">Add to Cart</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <h2>Our Story</h2>
+  <p>Born from the ocean. Built for slow living.</p>
+</section>
+
+<!-- OVERLAY -->
+<div id="overlay" onclick="toggleCart()"></div>
+
+<!-- CART -->
+<div id="cart">
+  <span class="close-btn" onclick="toggleCart()">✖</span>
+  <h3>Your Cart</h3>
+  <div id="cart-items"></div>
+
+  <button class="checkout-btn" onclick="checkout()">
+    Finish Purchase
+  </button>
+</div>
+
+<script>
+let cart = [];
+
+function scrollToShop() {
+  document.getElementById("shop").scrollIntoView();
+}
+
+function toggleCart() {
+  document.getElementById("cart").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+
+/* ADD TO CART + ANIMATION */
+function addToCart(product, btn) {
+  cart.push(product);
+  updateCart();
+
+  const card = btn.parentElement;
+  const label = card.querySelector(".added");
+
+  label.classList.add("show");
+
+  setTimeout(() => {
+    label.classList.remove("show");
+  }, 1000);
+}
+
+/* REMOVE */
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCart();
+}
+
+function updateCart() {
+  const cartDiv = document.getElementById("cart-items");
+  cartDiv.innerHTML = "";
+
+  cart.forEach((item, index) => {
+    let div = document.createElement("div");
+    div.className = "cart-item";
+
+    div.innerHTML = `
+      ${item}
+      <span class="remove-btn" onclick="removeFromCart(${index})">✖</span>
+    `;
+
+    cartDiv.appendChild(div);
+  });
+}
+
+/* CHECKOUT */
+function checkout() {
+  if (cart.length === 0) {
+    alert("Cart is empty!");
+    return;
+  }
+
+  // PUT YOUR STRIPE LINK HERE
+  window.location.href = "https://buy.stripe.com/test_link_here";
+}
+</script>
+
+</body>
+</html>
